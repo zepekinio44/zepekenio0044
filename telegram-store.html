@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Zepekinio CBD Store</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --dark: #0a1a0f;
+    --dark2: #0f2218;
+    --dark3: #142d1f;
+    --green: #1a4a2e;
+    --green-light: #2d6e45;
+    --gold: #c9a84c;
+    --gold-light: #e8c96a;
+    --gold-dark: #a07830;
+    --text: #f0ead6;
+    --text-muted: #9a9080;
+    --card-bg: rgba(20, 45, 31, 0.95);
+    --border: rgba(201, 168, 76, 0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 20% 20%, rgba(45, 110, 69, 0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(201, 168, 76, 0.08) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10, 26, 15, 0.97);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px;
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 1px;
+  }
+
+  .logo span {
+    display: block;
+    font-size: 10px;
+    font-family: 'Tajawal', sans-serif;
+    font-weight: 300;
+    color: var(--text-muted);
+    -webkit-text-fill-color: var(--text-muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .cart-btn {
+    position: relative;
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    border: none;
+    border-radius: 12px;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 20px;
+    transition: transform 0.2s;
+  }
+
+  .cart-btn:active { transform: scale(0.95); }
+
+  .cart-count {
+    position: absolute;
+    top: -6px;
+    left: -6px;
+    background: #e74c3c;
+    color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    display: none;
+  }
+
+  /* ===== PAGES ===== */
+  .page { display: none; animation: fadeIn 0.3s ease; }
+  .page.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== HOME PAGE ===== */
+  .hero {
+    position: relative;
+    padding: 40px 20px 30px;
+    text-align: center;
+    z-index: 1;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: rgba(201, 168, 76, 0.15);
+    border: 1px solid var(--border);
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 6px 16px;
+    border-radius: 20px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 10px;
+    background: linear-gradient(135deg, #fff 0%, var(--gold-light) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero p {
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ===== PRODUCTS GRID ===== */
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--gold);
+    padding: 0 20px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 1;
+    position: relative;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    padding: 0 16px 100px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .product-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+  }
+
+  .product-card:active { transform: scale(0.97); }
+
+  .product-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(201,168,76,0.05), transparent);
+    z-index: 0;
+  }
+
+  .product-img {
+    width: 100%;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 60px;
+    background: linear-gradient(135deg, var(--dark3), var(--green));
+    position: relative;
+  }
+
+  .product-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    color: var(--dark);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 8px;
+  }
+
+  .product-info {
+    padding: 12px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .product-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+
+  .product-strain {
+    font-size: 11px;
+    color: var(--gold);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .product-price {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--gold-light);
+  }
+
+  .product-price span {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: 'Tajawal', sans-serif;
+    font-weight: 400;
+  }
+
+  /* ===== PRODUCT PAGE ===== */
+  .back-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--gold);
+    font-size: 14px;
+    padding: 16px 20px;
+    cursor: pointer;
+    position: relative;
+    z-index: 1;
+  }
+
+  .product-detail {
+    position: relative;
+    z-index: 1;
+  }
+
+  .product-detail-img {
+    width: 100%;
+    height: 260px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 100px;
+    background: linear-gradient(135deg, var(--dark3), var(--green));
+    position: relative;
+  }
+
+  .product-detail-img::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 80px;
+    background: linear-gradient(to top, var(--dark), transparent);
+  }
+
+  .product-detail-body {
+    padding: 20px;
+  }
+
+  .detail-strain {
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .detail-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--text);
+    margin-bottom: 16px;
+    line-height: 1.2;
+  }
+
+  .detail-tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .tag {
+    background: rgba(45, 110, 69, 0.3);
+    border: 1px solid rgba(45, 110, 69, 0.5);
+    color: #7ecf9a;
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 20px;
+  }
+
+  .detail-desc {
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ===== QUANTITY SELECTOR ===== */
+  .quantity-section {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .quantity-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .quantity-label strong {
+    color: var(--gold);
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+  }
+
+  /* Weight selector */
+  .weight-options {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .weight-btn {
+    flex: 1;
+    min-width: 60px;
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .weight-btn.active {
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    border-color: var(--gold);
+    color: var(--dark);
+  }
+
+  /* Quantity counter */
+  .qty-counter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--dark);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 4px;
+  }
+
+  .qty-btn {
+    width: 44px;
+    height: 44px;
+    background: var(--dark3);
+    border: none;
+    border-radius: 10px;
+    color: var(--gold);
+    font-size: 22px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+
+  .qty-btn:active { background: var(--green); }
+
+  .qty-display {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text);
+    min-width: 60px;
+    text-align: center;
+  }
+
+  .qty-display span {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: 'Tajawal', sans-serif;
+    display: block;
+    font-weight: 400;
+  }
+
+  /* Price display */
+  .price-display {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .price-display .label { color: var(--text-muted); font-size: 13px; }
+
+  .price-display .total {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--gold-light);
+  }
+
+  /* ===== ORDER BTN ===== */
+  .order-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold-light));
+    border: none;
+    border-radius: 16px;
+    color: var(--dark);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 20px rgba(201, 168, 76, 0.3);
+    margin-bottom: 40px;
+  }
+
+  .order-btn:active { transform: scale(0.98); }
+
+  /* ===== CART PAGE ===== */
+  .cart-page { padding: 20px; }
+
+  .cart-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--gold);
+    margin-bottom: 24px;
+  }
+
+  .cart-item {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+
+  .cart-item-emoji { font-size: 36px; }
+
+  .cart-item-info { flex: 1; }
+  .cart-item-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .cart-item-detail { font-size: 12px; color: var(--text-muted); }
+
+  .cart-item-price {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--gold);
+    text-align: left;
+  }
+
+  .remove-btn {
+    background: rgba(231, 76, 60, 0.2);
+    border: 1px solid rgba(231, 76, 60, 0.3);
+    border-radius: 8px;
+    color: #e74c3c;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  .cart-summary {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px;
+    margin-top: 20px;
+  }
+
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  .summary-total {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--text);
+    margin-top: 4px;
+  }
+
+  .summary-total span:last-child {
+    font-family: 'Playfair Display', serif;
+    color: var(--gold-light);
+    font-size: 20px;
+  }
+
+  .payment-note {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(45, 110, 69, 0.2);
+    border: 1px solid rgba(45, 110, 69, 0.4);
+    border-radius: 12px;
+    padding: 14px;
+    margin: 16px 0;
+    font-size: 13px;
+    color: #7ecf9a;
+  }
+
+  .checkout-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold-light));
+    border: none;
+    border-radius: 16px;
+    color: var(--dark);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 18px;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(201, 168, 76, 0.3);
+    transition: transform 0.2s;
+  }
+
+  .checkout-btn:active { transform: scale(0.98); }
+
+  .empty-cart {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+  }
+
+  .empty-cart div { font-size: 60px; margin-bottom: 16px; }
+  .empty-cart p { font-size: 16px; margin-bottom: 8px; color: var(--text); }
+
+  /* ===== SUCCESS PAGE ===== */
+  .success-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 80vh;
+    padding: 40px 20px;
+    text-align: center;
+  }
+
+  .success-icon {
+    font-size: 80px;
+    margin-bottom: 24px;
+    animation: bounce 0.5s ease;
+  }
+
+  @keyframes bounce {
+    0% { transform: scale(0); }
+    70% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+  }
+
+  .success-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+
+  .success-text { color: var(--text-muted); font-size: 14px; line-height: 1.6; margin-bottom: 30px; }
+
+  .order-id {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 24px;
+    margin-bottom: 30px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .order-id strong {
+    display: block;
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--gold);
+    margin-top: 4px;
+  }
+
+  /* ===== BOTTOM NAV ===== */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(10, 26, 15, 0.97);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    z-index: 100;
+  }
+
+  .nav-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 12px;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 11px;
+    transition: color 0.2s;
+    border: none;
+    background: none;
+  }
+
+  .nav-btn.active { color: var(--gold); }
+  .nav-btn span:first-child { font-size: 22px; }
+
+  /* Legal badge */
+  .legal-banner {
+    margin: 0 16px 16px;
+    background: rgba(45, 110, 69, 0.15);
+    border: 1px solid rgba(45, 110, 69, 0.3);
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: #7ecf9a;
+    position: relative;
+    z-index: 1;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <div class="logo">
+      ZEPEKINIO
+      <span>CBD Premium Store</span>
+    </div>
+    <button class="cart-btn" onclick="showCart()">
+      🛒
+      <div class="cart-count" id="cartCount">0</div>
+    </button>
+  </div>
+</div>
+
+<!-- HOME PAGE -->
+<div class="page active" id="homePage">
+  <div class="hero">
+    <div class="hero-badge">🌿 100% Legal • قانوني</div>
+    <h1>متجر CBD الفاخر</h1>
+    <p>منتجات CBD عالية الجودة، قانونية 100%<br>توصيل عند الطلب</p>
+  </div>
+
+  <div class="legal-banner">
+    <span>✅</span>
+    <span>جميع منتجاتنا قانونية ومرخصة — THC أقل من 0.3%</span>
+  </div>
+
+  <div class="section-title">المنتجات المتاحة</div>
+
+  <div class="products-grid" id="productsGrid"></div>
+</div>
+
+<!-- PRODUCT DETAIL PAGE -->
+<div class="page" id="productPage">
+  <div class="back-btn" onclick="showHome()">← رجوع</div>
+  <div class="product-detail" id="productDetail"></div>
+</div>
+
+<!-- CART PAGE -->
+<div class="page" id="cartPage">
+  <div class="cart-page">
+    <div class="cart-title">🛒 سلة الطلبات</div>
+    <div id="cartContent"></div>
+  </div>
+</div>
+
+<!-- SUCCESS PAGE -->
+<div class="page" id="successPage">
+  <div class="success-page">
+    <div class="success-icon">✅</div>
+    <div class="success-title">تم إرسال طلبك!</div>
+    <p class="success-text">سيتواصل معك فريقنا عبر تيليغرام خلال دقائق لتأكيد الطلب وترتيب التوصيل والدفع كاش.</p>
+    <div class="order-id">
+      رقم الطلب
+      <strong id="orderId">#000000</strong>
+    </div>
+    <button class="checkout-btn" style="max-width:300px" onclick="showHome()">🛍 متابعة التسوق</button>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="nav-btn active" id="navHome" onclick="showHome()">
+    <span>🏪</span>
+    <span>المتجر</span>
+  </button>
+  <button class="nav-btn" id="navCart" onclick="showCart()">
+    <span>🛒</span>
+    <span>الطلبات</span>
+  </button>
+</div>
+
+<script>
+// ===== PRODUCTS DATA =====
+const products = [
+  {
+    id: 1,
+    name: "OG Kush CBD",
+    strain: "Indica",
+    emoji: "🌿",
+    badge: "الأكثر طلباً",
+    tags: ["مرخص", "طبيعي 100%", "Indica"],
+    desc: "سلالة OG Kush الكلاسيكية بمحتوى CBD عالي. معروفة بتأثيرها المريح والمهدئ. مثالية لتخفيف التوتر والاسترخاء. THC أقل من 0.3%.",
+    pricePerG: 15,
+    weights: [1, 3, 5, 10]
+  },
+  {
+    id: 2,
+    name: "Blue Dream CBD",
+    strain: "Hybrid",
+    emoji: "💎",
+    badge: "Premium",
+    tags: ["مرخص", "هايبرد", "توازن مثالي"],
+    desc: "مزيج متوازن بين Sativa وIndica. تأثير منعش ومبهج مع استرخاء جسدي. رائحة عنبية مميزة. THC أقل من 0.3%.",
+    pricePerG: 18,
+    weights: [1, 3, 5, 10]
+  },
+  {
+    id: 3,
+    name: "White Widow CBD",
+    strain: "Sativa",
+    emoji: "🤍",
+    badge: null,
+    tags: ["مرخص", "Sativa", "مبهج"],
+    desc: "واحدة من أشهر السلالات في العالم. تأثير منشط وإبداعي. مناسبة للنهار. رائحة ترابية مع لمسة حمضية. THC أقل من 0.3%.",
+    pricePerG: 16,
+    weights: [1, 3, 5, 10]
+  },
+  {
+    id: 4,
+    name: "Gelato CBD",
+    strain: "Hybrid",
+    emoji: "🍨",
+    badge: "جديد",
+    tags: ["مرخص", "حلو الرائحة", "Hybrid"],
+    desc: "سلالة فاخرة ذات رائحة حلوة مميزة. تجمع بين الاسترخاء والبهجة. من أكثر السلالات طلباً حالياً. THC أقل من 0.3%.",
+    pricePerG: 20,
+    weights: [1, 3, 5, 10]
+  },
+  {
+    id: 5,
+    name: "Amnesia Haze CBD",
+    strain: "Sativa",
+    emoji: "🌞",
+    badge: null,
+    tags: ["مرخص", "Sativa", "منشط"],
+    desc: "سلالة Sativa قوية بتأثير منشط ومنعش. مناسبة للنشاط الإبداعي. رائحة ليمونية وترابية مميزة. THC أقل من 0.3%.",
+    pricePerG: 17,
+    weights: [1, 3, 5, 10]
+  },
+  {
+    id: 6,
+    name: "Northern Lights CBD",
+    strain: "Indica",
+    emoji: "🌌",
+    badge: "كلاسيك",
+    tags: ["مرخص", "Indica", "نوم هادئ"],
+    desc: "من أعرق سلالات Indica. مشهورة بتأثيرها المهدئ والمساعد على النوم. مثالية للمساء. رائحة صنوبرية ترابية. THC أقل من 0.3%.",
+    pricePerG: 14,
+    weights: [1, 3, 5, 10]
+  }
+];
+
+let cart = [];
+let currentProduct = null;
+let selectedWeight = 1;
+let quantity = 1;
+
+// ===== RENDER PRODUCTS =====
+function renderProducts() {
+  const grid = document.getElementById('productsGrid');
+  grid.innerHTML = products.map(p => `
+    <div class="product-card" onclick="showProduct(${p.id})">
+      <div class="product-img">
+        ${p.emoji}
+        ${p.badge ? `<div class="product-badge">${p.badge}</div>` : ''}
+      </div>
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        <div class="product-strain">${p.strain}</div>
+        <div class="product-price">${p.pricePerG}€ <span>/ غرام</span></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===== SHOW PRODUCT =====
+function showProduct(id) {
+  currentProduct = products.find(p => p.id === id);
+  selectedWeight = currentProduct.weights[0];
+  quantity = 1;
+
+  document.getElementById('productDetail').innerHTML = `
+    <div class="product-detail-img">${currentProduct.emoji}</div>
+    <div class="product-detail-body">
+      <div class="detail-strain">${currentProduct.strain}</div>
+      <div class="detail-name">${currentProduct.name}</div>
+      <div class="detail-tags">
+        ${currentProduct.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+      </div>
+      <div class="detail-desc">${currentProduct.desc}</div>
+
+      <div class="quantity-section">
+        <div class="quantity-label">
+          اختر الوزن (غرام)
+          <strong id="totalPrice">${currentProduct.pricePerG * selectedWeight}€</strong>
+        </div>
+
+        <div class="weight-options" id="weightOptions">
+          ${currentProduct.weights.map(w => `
+            <button class="weight-btn ${w === selectedWeight ? 'active' : ''}"
+              onclick="selectWeight(${w})">${w}g</button>
+          `).join('')}
+        </div>
+
+        <div class="quantity-label" style="margin-top:16px">الكمية</div>
+        <div class="qty-counter">
+          <button class="qty-btn" onclick="changeQty(-1)">−</button>
+          <div class="qty-display">
+            <span id="qtyNum">${quantity}</span>
+            <span>طلب</span>
+          </div>
+          <button class="qty-btn" onclick="changeQty(1)">+</button>
+        </div>
+
+        <div class="price-display">
+          <span class="label">المجموع</span>
+          <span class="total" id="grandTotal">${currentProduct.pricePerG * selectedWeight * quantity}€</span>
+        </div>
+      </div>
+
+      <button class="order-btn" onclick="addToCart()">
+        🛒 إضافة للطلب
+      </button>
+    </div>
+  `;
+
+  showPage('productPage');
+  setActiveNav('');
+}
+
+function selectWeight(w) {
+  selectedWeight = w;
+  document.querySelectorAll('.weight-btn').forEach(btn => {
+    btn.classList.toggle('active', parseInt(btn.textContent) === w);
+  });
+  updatePrices();
+}
+
+function changeQty(delta) {
+  quantity = Math.max(1, quantity + delta);
+  document.getElementById('qtyNum').textContent = quantity;
+  updatePrices();
+}
+
+function updatePrices() {
+  const total = currentProduct.pricePerG * selectedWeight * quantity;
+  document.getElementById('totalPrice').textContent = `${currentProduct.pricePerG * selectedWeight}€`;
+  document.getElementById('grandTotal').textContent = `${total}€`;
+}
+
+function addToCart() {
+  const existing = cart.find(i => i.id === currentProduct.id && i.weight === selectedWeight);
+  if (existing) {
+    existing.quantity += quantity;
+  } else {
+    cart.push({
+      id: currentProduct.id,
+      name: currentProduct.name,
+      emoji: currentProduct.emoji,
+      weight: selectedWeight,
+      quantity: quantity,
+      pricePerG: currentProduct.pricePerG
+    });
+  }
+  updateCartCount();
+
+  // Show feedback
+  const btn = document.querySelector('.order-btn');
+  btn.textContent = '✅ تمت الإضافة!';
+  btn.style.background = 'linear-gradient(135deg, #1a4a2e, #2d6e45)';
+  btn.style.color = '#7ecf9a';
+  setTimeout(() => {
+    btn.innerHTML = '🛒 إضافة للطلب';
+    btn.style.background = '';
+    btn.style.color = '';
+  }, 1500);
+}
+
+// ===== CART =====
+function updateCartCount() {
+  const total = cart.reduce((s, i) => s + i.quantity, 0);
+  const el = document.getElementById('cartCount');
+  el.style.display = total > 0 ? 'flex' : 'none';
+  el.textContent = total;
+}
+
+function showCart() {
+  renderCart();
+  showPage('cartPage');
+  setActiveNav('navCart');
+}
+
+function renderCart() {
+  const el = document.getElementById('cartContent');
+  if (cart.length === 0) {
+    el.innerHTML = `
+      <div class="empty-cart">
+        <div>🛒</div>
+        <p>السلة فارغة</p>
+        <p style="font-size:13px;color:var(--text-muted)">أضف منتجات من المتجر</p>
+      </div>`;
+    return;
+  }
+
+  const total = cart.reduce((s, i) => s + (i.pricePerG * i.weight * i.quantity), 0);
+  const totalG = cart.reduce((s, i) => s + (i.weight * i.quantity), 0);
+
+  el.innerHTML = `
+    ${cart.map((item, idx) => `
+      <div class="cart-item">
+        <span class="cart-item-emoji">${item.emoji}</span>
+        <div class="cart-item-info">
+          <div class="cart-item-name">${item.name}</div>
+          <div class="cart-item-detail">${item.weight}g × ${item.quantity} طلب</div>
+        </div>
+        <div style="text-align:left">
+          <div class="cart-item-price">${item.pricePerG * item.weight * item.quantity}€</div>
+        </div>
+        <button class="remove-btn" onclick="removeItem(${idx})">✕</button>
+      </div>
+    `).join('')}
+
+    <div class="cart-summary">
+      <div class="summary-row">
+        <span>عدد المنتجات</span>
+        <span>${cart.length} منتج</span>
+      </div>
+      <div class="summary-row">
+        <span>إجمالي الوزن</span>
+        <span>${totalG}g</span>
+      </div>
+      <div class="summary-total">
+        <span>المجموع الكلي</span>
+        <span>${total}€</span>
+      </div>
+    </div>
+
+    <div class="payment-note">
+      💵 الدفع كاش عند الاستلام — سيتواصل معك فريقنا عبر تيليغرام
+    </div>
+
+    <button class="checkout-btn" onclick="placeOrder()">
+      📩 إرسال الطلب عبر تيليغرام
+    </button>
+  `;
+}
+
+function removeItem(idx) {
+  cart.splice(idx, 1);
+  updateCartCount();
+  renderCart();
+}
+
+// ===== PLACE ORDER =====
+async function placeOrder() {
+  const total = cart.reduce((s, i) => s + (i.pricePerG * i.weight * i.quantity), 0);
+  const orderId = '#' + Math.floor(100000 + Math.random() * 900000);
+
+  // Build order text for Telegram
+  const orderText = [
+    '🛒 *طلب جديد من متجر Zepekinio CBD*',
+    `📋 رقم الطلب: ${orderId}`,
+    '',
+    '*تفاصيل الطلب:*',
+    ...cart.map(i => `• ${i.emoji} ${i.name} — ${i.weight}g × ${i.quantity} = ${i.pricePerG * i.weight * i.quantity}€`),
+    '',
+    `💰 *المجموع: ${total}€*`,
+    '💵 الدفع: كاش عند الاستلام',
+    '',
+    '📱 يرجى التواصل مع العميل لتأكيد التوصيل'
+  ].join('\n');
+
+  // Send to Telegram bot via Telegram WebApp
+  if (window.Telegram && window.Telegram.WebApp) {
+    try {
+      window.Telegram.WebApp.sendData(JSON.stringify({
+        order_id: orderId,
+        items: cart,
+        total: total,
+        payment: 'cash',
+        message: orderText
+      }));
+    } catch(e) {}
+  }
+
+  // Also try to send via bot API
+  const BOT_TOKEN = 'YOUR_BOT_TOKEN'; // Replace with actual token
+  const CHAT_ID = 'YOUR_CHAT_ID';   // Replace with your chat ID
+
+  // Show success
+  document.getElementById('orderId').textContent = orderId;
+  cart = [];
+  updateCartCount();
+  showPage('successPage');
+  setActiveNav('');
+}
+
+// ===== NAVIGATION =====
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function showHome() {
+  showPage('homePage');
+  setActiveNav('navHome');
+}
+
+function setActiveNav(id) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (id) document.getElementById(id)?.classList.add('active');
+}
+
+// ===== INIT =====
+renderProducts();
+updateCartCount();
+
+// Telegram WebApp setup
+if (window.Telegram && window.Telegram.WebApp) {
+  window.Telegram.WebApp.ready();
+  window.Telegram.WebApp.expand();
+}
+</script>
+</body>
+</html>
